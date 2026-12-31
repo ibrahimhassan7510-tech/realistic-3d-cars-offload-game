@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Lake loop off-road</title>
+<meta name="claude:search" content="A 3D off-road driving game. Pick one of three 4x4 trucks and a paint colour, then race a lap of twelve flag gates on a dirt trail through a mountain valley with a lake, forest, grass and a water crossing. Simulated suspension, dust, mud and tyre tracks. A realistic-looking car, jeep, truck and rally driving simulator for keyboard, gamepad or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;800&family=Saira:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color-scheme:dark;background:#6d7f8f;color:#fff;font:500 16px/1.4 Saira,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,#0000 58%,#0006)}
+section{position:fixed;inset:0;z-index:2;display:none;pointer-events:none}
+section button{pointer-events:auto}
+[data-mode=load] #load,[data-mode=garage] #garage,[data-mode=pause] #paused{display:flex}
+[data-mode=drive] #hud{display:block}
+h1,h2{margin:0;font:800 clamp(38px,6vw,52px)/1.02 "Saira Condensed",Impact,sans-serif;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:#fff;cursor:pointer;min-height:44px;border:0;border-radius:6px;background:#15191ccc;padding:0 14px;touch-action:none}
+button:hover{background:#2a3035}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{background:#d3271c;font:800 24px/1 "Saira Condensed",Impact,sans-serif;padding:14px 38px}
+.main:hover{background:#ea3a2e}
+.snd{white-space:nowrap;flex:none}
+#load{flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:24px;background:#33424d}
+#load div{width:min(320px,80vw);height:6px;background:#fff3;border-radius:3px;overflow:hidden}
+#bar{display:block;height:100%;width:3%;background:#fff}
+#garage{flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,36px);background:linear-gradient(#0a0f1373,#0000 30%,#0000 55%,#0a0f13d0)}
+#garage header{display:flex;justify-content:space-between;align-items:start;gap:16px}
+#garage footer{display:grid;gap:14px}
+#cars{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:8px}
+#cars button{display:grid;align-content:center;text-align:left;padding:9px 13px;line-height:1.2}
+#cars b{font:800 20px/1.1 "Saira Condensed",Impact,sans-serif}
+#cars span{font-size:13px;color:#dfe5e8}
+[aria-pressed=true]{box-shadow:inset 0 0 0 2.5px #fff}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px}
+#paints{display:flex;gap:4px}
+#paints button{width:44px;padding:0;background:radial-gradient(circle,var(--c) 14px,#fff 14.5px 16px,#0000 16.5px);box-shadow:none}
+#paints [aria-pressed=true]{background:radial-gradient(circle,var(--c) 14px,#0000 14.5px 17px,#fff 17.5px 20.5px,#0000 21px)}
+#keys{font-size:14px;color:#e6ebee}
+#hud{text-shadow:0 1px 5px #000a}
+#lap{position:absolute;left:18px;top:14px}
+#tm{font:800 40px/1 "Saira Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+#lap{max-width:calc(100% - 215px)}
+#tools{position:absolute;right:14px;top:14px;display:flex;gap:6px}
+#map{position:absolute;right:14px;top:66px;width:118px;height:118px}
+#dash{position:absolute;right:22px;bottom:18px;text-align:right;width:170px}
+#spd{font:800 78px/.85 "Saira Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+#dash i{display:block;height:5px;background:#0007;margin-top:8px;border-radius:3px;overflow:hidden}
+#rev{display:block;height:100%;width:0;background:#ff4433;margin-left:auto}
+#mark{position:absolute;left:0;top:0;background:#d3271c;border-radius:4px;padding:1px 9px;font-weight:700;font-size:15px;text-shadow:none;white-space:nowrap}
+#mark::after{content:"";position:absolute;left:50%;top:100%;border:6px solid #0000;border-top-color:#d3271c;transform:translateX(-50%)}
+#toast{position:absolute;left:0;right:0;top:22%;text-align:center;font:800 40px/1.1 "Saira Condensed",Impact,sans-serif;opacity:0;transition:opacity .25s;padding:0 16px}
+#toast.on{opacity:1}
+#touch{display:none}
+#paused{align-items:center;justify-content:center;background:#0a0f138c;flex-direction:column;gap:12px}
+#paused button{min-width:210px}
+@media(pointer:coarse){
+#keys{display:none}
+#touch{display:block}
+#touch button{position:absolute;bottom:22px;width:72px;height:72px;border-radius:50%;padding:0;background:#15191c99;font-weight:700;font-size:14px}
+#touch .dn{background:#d3271c}
+#touch [data-t=left]{left:16px}#touch [data-t=right]{left:98px}#touch [data-t=up]{right:16px;height:92px}#touch [data-t=down]{right:98px}#touch [data-t=hand]{right:98px;bottom:102px;width:60px;height:60px;left:auto}
+#dash{bottom:auto;top:192px;width:118px;right:14px}#spd{font-size:50px}}
+@media(max-width:560px){#cars span{display:none}#cars button{padding:6px 9px}#cars b{font-size:17px}#tools button{padding:0 10px;font-size:14px}#tm{font-size:32px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body data-mode="load">
+<canvas id="view" aria-label="3D view of the truck and valley"></canvas>
+<section id="load"><h2>Lake loop off-road</h2><p id="lt">Loading 3D engine</p><div><span id="bar"></span></div></section>
+<section id="garage"><header><div><h1>Lake loop off-road</h1><p id="bestg"></p></div><button class="snd" id="snd1">Sound on</button></header>
+<footer><div id="cars"></div><div class="row"><div id="paints"></div><button id="go" class="main">Drive</button></div>
+<p id="keys">W A S D or arrows to drive, Space handbrake, C camera, L lights, R back to trail, P pause. Gamepads work too.</p></footer></section>
+<section id="hud"><div id="lap"><div id="tm">0:00.0</div><div id="gt"></div><div id="bst"></div></div>
+<div id="tools"><button id="fix">Reset</button><button id="cam">Camera</button><button id="pz">Pause</button></div>
+<canvas id="map" width="220" height="220" aria-label="Trail map"></canvas>
+<div id="mark"></div><div id="toast" role="status"></div>
+<div id="dash"><div id="spd">0</div>km/h, gear <span id="gear">1</span><i><span id="rev"></span></i></div>
+<div id="touch"><button data-t="left">Left</button><button data-t="right">Right</button><button data-t="hand">Drift</button><button data-t="down">Brake</button><button data-t="up">Gas</button></div></section>
+<section id="paused"><h2>Paused</h2><button id="res" class="main">Resume</button><button id="again">Restart lap</button><button id="gar">Change truck</button><button class="snd" id="snd2">Sound on</button></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="document.getElementById('lt').textContent='The 3D engine could not load. Check your connection and reload.'"></script>
+<script src="world.js"></script>
+<script src="car.js"></script>
+<script src="main.js"></script>
+</body></html>
