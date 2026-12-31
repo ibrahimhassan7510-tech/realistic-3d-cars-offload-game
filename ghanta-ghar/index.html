@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Ghanta Ghar rickshaw</title>
+<meta name="claude:search" content="A 3D driving game set around the Ghanta Ghar clock tower in Faisalabad, Pakistan. Drive an auto rickshaw through the eight bazaars, collect each bazaar's goods and deliver them before 10 pm while afternoon blends into sunset and a lamp-lit night. Crowds, traffic, Urdu shop signs. A realistic-looking rickshaw, taxi and delivery city simulator for keyboard, gamepad or touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@700&family=Saira+Condensed:wght@600;800&family=Saira:wght@500;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;color-scheme:dark;background:#5b2c20;color:#fff;font:500 16px/1.4 Saira,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+section{position:fixed;inset:0;z-index:2;display:none;pointer-events:none}
+section button,section input{pointer-events:auto}
+[data-mode=load] #load,[data-mode=menu] #start,[data-mode=pause] #paused,[data-mode=end] #end{display:flex}
+[data-mode=drive] #hud{display:block}
+h1,h2{margin:0;font:800 clamp(38px,6vw,52px)/1.02 "Saira Condensed",Impact,sans-serif;text-wrap:balance}
+[lang=ur]{font-family:"Noto Nastaliq Urdu","Jameel Noori Nastaleeq",serif;font-weight:700;line-height:2}
+p{margin:0}
+button{font:inherit;color:#fff;cursor:pointer;min-height:44px;border:0;border-radius:6px;background:#1b1310d9;padding:0 16px;touch-action:none;white-space:nowrap;flex:none}
+button:hover{background:#3a2a22}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{background:#0c6b3c;font:800 24px/1 "Saira Condensed",Impact,sans-serif;padding:14px 32px}
+.main:hover{background:#108a4e}
+#load{flex-direction:column;justify-content:center;align-items:center;gap:12px;text-align:center;padding:24px;background:#5b2c20}
+#load div{width:min(320px,80vw);height:6px;background:#fff3;border-radius:3px;overflow:hidden}
+#bar{display:block;height:100%;width:3%;background:#fff}
+#start{flex-direction:column;justify-content:space-between;padding:clamp(16px,3vw,36px);background:linear-gradient(#1b131080,#0000 32%,#0000 58%,#1b1310d0);text-shadow:0 1px 8px #000a}
+#start header{display:flex;justify-content:space-between;align-items:start;gap:16px}
+#start header [lang=ur]{font-size:26px;text-align:left}
+#start footer{display:grid;gap:12px}
+#intro{max-width:34em}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+#paints{display:flex}
+#paints button{width:44px;padding:0;background:radial-gradient(circle,var(--c) 14px,#fff 14.5px 16px,#0000 16.5px)}
+#paints [aria-pressed=true]{background:radial-gradient(circle,var(--c) 14px,#0000 14.5px 17px,#fff 17.5px 20.5px,#0000 21px)}
+label{display:flex;align-items:center;gap:10px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:170px;height:44px;background:none;margin:0;cursor:pointer}
+input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#7fb0e0,#ffc070 48%,#d2603a 62%,#1c2348 80%)}
+input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-7px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #000a}
+input::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,#7fb0e0,#ffc070 48%,#d2603a 62%,#1c2348 80%)}
+input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#fff}
+#hrt{min-width:5.2em;font-weight:700}
+#keys{font-size:14px}
+#hud{text-shadow:0 1px 5px #000c}
+#money{position:absolute;left:18px;top:12px;max-width:calc(100% - 200px)}
+#cash{font:800 40px/1 "Saira Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+#task{font-weight:700;font-size:17px;margin-top:6px}
+#tools{position:absolute;right:14px;top:14px;display:flex;gap:6px}
+#side{position:absolute;right:14px;top:66px;width:150px;text-align:center}
+#map{width:150px;height:150px;display:block}
+#stamps{display:flex;justify-content:center;gap:4px;margin-top:6px}
+#stamps i{width:14px;height:14px;border-radius:50%;border:2px solid var(--c);background:#1b1310b0}
+#stamps .on{background:var(--c);box-shadow:0 0 0 1.5px #fff}
+[data-kind=explore] #stamps{display:none}
+#where{position:absolute;left:18px;bottom:14px}
+#wur{font-size:22px}
+#wen{font:800 24px/1 "Saira Condensed",Impact,sans-serif}
+#dash{position:absolute;right:22px;bottom:16px;text-align:right}
+#spd{font:800 64px/.85 "Saira Condensed",Impact,sans-serif;font-variant-numeric:tabular-nums}
+#tod{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:none}
+[data-kind=explore] #tod{display:flex}
+#mark{position:absolute;left:0;top:0;background:#fff;color:#1b1310;border-radius:4px;padding:1px 9px;font-weight:700;text-shadow:none;white-space:nowrap}
+#mark[hidden]{display:none}
+#mark::after{content:"";position:absolute;left:50%;top:100%;border:6px solid #0000;border-top-color:#fff;transform:translateX(-50%)}
+#toast{position:absolute;left:0;right:0;top:24%;text-align:center;font:800 32px/1.15 "Saira Condensed",Impact,sans-serif;opacity:0;transition:opacity .25s;padding:0 16px}
+#toast.on{opacity:1}
+#touch{display:none}
+#paused,#end{align-items:center;justify-content:center;background:#1b131099;flex-direction:column;gap:12px;text-align:center;padding:20px}
+#paused button,#end button{min-width:210px}
+@media(pointer:coarse){
+#keys{display:none}#touch{display:block}
+#touch button{position:absolute;bottom:20px;width:72px;height:72px;border-radius:50%;padding:0;background:#1b1310a0;font-weight:700;font-size:14px}
+#touch .dn{background:#0c6b3c}
+#touch [data-t=left]{left:14px}#touch [data-t=right]{left:94px}#touch [data-t=up]{right:14px;height:92px}#touch [data-t=down]{right:94px}#touch [data-t=horn]{right:98px;bottom:102px;width:60px;height:60px}
+#where{bottom:104px}#dash{bottom:122px}#spd{font-size:44px}#tod{bottom:200px}}
+@media(max-width:560px){#side,#map{width:118px}#map{height:118px}#tools button{padding:0 10px;font-size:14px}#cash{font-size:32px}#toast{font-size:26px}#money{max-width:calc(100% - 160px)}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style></head><body data-mode="load" data-kind="shift">
+<canvas id="view" aria-label="3D view of the clock tower and bazaars"></canvas>
+<section id="load"><h2>Ghanta Ghar rickshaw</h2><p id="lt">Loading 3D engine</p><div><span id="bar"></span></div></section>
+<section id="start"><header><div><h1>Ghanta Ghar rickshaw</h1><p lang="ur" dir="rtl">گھنٹہ گھر، فیصل آباد</p></div><button class="snd" id="snd1">Sound on</button></header>
+<footer><p id="intro">Eight bazaars meet at the clock tower. Carry their goods until 10 pm, and visit all eight for a bonus. <b id="bestm"></b></p>
+<div class="row"><button id="go" class="main">Start shift</button><button id="ex">Explore freely</button><div id="paints"></div><label>Time of day <input id="hr" type="range" min="13" max="22" step=".05" value="16.6"><span id="hrt"></span></label></div>
+<p id="keys">W A S D or arrows to drive, Space brake, H horn, C camera, R get unstuck, P pause. Gamepads work too.</p></footer></section>
+<section id="hud"><div id="money"><div id="cash"></div><div id="tm"></div><div id="task"></div><div id="sub"></div></div>
+<div id="tools"><button id="cam">Camera</button><button id="pz">Pause</button></div>
+<div id="side"><canvas id="map" width="300" height="300" aria-label="Map of the eight bazaars"></canvas><div id="stamps"></div></div>
+<div id="mark" hidden></div><div id="toast" role="status"></div>
+<div id="where"><div id="wur" lang="ur" dir="rtl"></div><div id="wen"></div></div>
+<label id="tod">Time of day <input id="hr2" type="range" min="13" max="22" step=".05"></label>
+<div id="dash"><div id="spd">0</div>km/h</div>
+<div id="touch"><button data-t="left">Left</button><button data-t="right">Right</button><button data-t="horn">Horn</button><button data-t="down">Brake</button><button data-t="up">Gas</button></div></section>
+<section id="paused"><h2>Paused</h2><button id="res" class="main">Resume</button><button id="again">Start again</button><button id="menu">Main menu</button><button class="snd" id="snd2">Sound on</button></section>
+<section id="end"><h2 id="et"></h2><p id="em"></p><button id="again2" class="main">New shift</button><button id="menu2">Main menu</button></section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="document.getElementById('lt').textContent='The 3D engine could not load. Check your connection and reload.'"></script>
+<script src="city.js"></script>
+<script src="life.js"></script>
+<script src="main.js"></script>
+</body></html>
